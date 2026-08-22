@@ -4,14 +4,15 @@ import json
 import os
 
 import pandas as pd
-import streamlit as stSet-ExecutionPolicy
-
-
-
-
-
+import streamlit as st
 from dotenv import load_dotenv
 from openai import OpenAI
+
+# Ensure synthetic demo database exists before running database calls
+from create_demo_database import DB_PATH, create_demo_database
+
+if not os.path.exists(DB_PATH):
+    create_demo_database(DB_PATH)
 
 from database import (
     DatabaseError,
@@ -27,16 +28,21 @@ load_dotenv()
 
 
 st.set_page_config(
-    page_title="MICS SQLite Chatbot",
+    page_title="MICS Synthetic SQLite Chatbot",
     page_icon="💬",
     layout="wide",
 )
 
 st.title("MICS Database Chatbot")
 
+# Explicit notice regarding synthetic data for competition reviewers
+st.warning(
+    "⚠️ **Competition Demo Notice:** This application is running in demonstration mode using "
+    "a **100% fictional synthetic database** (`data/demo.db`). It contains **no real personal information**."
+)
+
 st.caption(
-    "Ask questions about the information stored in the "
-    "Letos SQLite database."
+    "Ask questions about synthetic researchers, organizations, projects, events, and partnerships."
 )
 
 
@@ -223,8 +229,8 @@ if "messages" not in st.session_state:
         {
             "role": "assistant",
             "content": (
-                "Hello. Ask me a question about the MICS "
-                "SQLite database."
+                "Hello. Ask me a question about the synthetic "
+                "demo database."
             ),
         }
     ]
@@ -237,7 +243,7 @@ with st.sidebar:
         database_path = get_database_path()
         tables = load_tables()
 
-        st.success("SQLite database connected")
+        st.success("Synthetic database connected")
 
         st.code(str(database_path))
 
@@ -311,7 +317,7 @@ for message in st.session_state.messages:
 
 
 question = st.chat_input(
-    "Example: Show Advisory Board members and their organizations"
+    "Example: Which projects are led by researchers in Verdant City?"
 )
 
 
